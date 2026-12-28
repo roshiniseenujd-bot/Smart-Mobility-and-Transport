@@ -1,0 +1,80 @@
+#include <Servo.h>
+
+// Pin connections
+const int waterSensor = A0;
+const int buzzer = 7;
+const int servoPin = 9;
+
+Servo gate;
+
+// Water level thresholds
+const int normalLimit = 300;
+const int floodLimit = 400;
+
+// Servo positions
+const int gateOpen = 0;
+const int gateClosed = 90;
+
+int waterValue = 0;
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(buzzer, OUTPUT);
+
+  gate.attach(servoPin);
+
+  // Start with gate open
+  gate.write(gateOpen);
+  noTone(buzzer);
+
+  Serial.println("SMART FLOOD DETECTION SYSTEM");
+  Serial.println("System Started");
+}
+
+void loop() {
+
+  waterValue = analogRead(waterSensor);
+
+  Serial.println("----------------------");
+  Serial.print("Water Sensor Value: ");
+  Serial.println(waterValue);
+
+  if (waterValue < normalLimit) {
+
+    // NORMAL WATER LEVEL
+    gate.write(gateOpen);
+    noTone(buzzer);
+
+    Serial.println("Water Status: NORMAL");
+    Serial.println("Warning: NO FLOOD");
+    Serial.println("Gate Status: OPEN");
+
+  }
+
+  else if (waterValue < floodLimit) {
+
+    // RISING WATER LEVEL
+    gate.write(gateOpen);
+    noTone(buzzer);
+
+    Serial.println("Water Status: RISING");
+    Serial.println("Warning: CAUTION");
+    Serial.println("Gate Status: OPEN");
+
+  }
+
+  else {
+
+    // FLOOD DETECTED
+    gate.write(gateClosed);
+    tone(buzzer, 1000);
+
+    Serial.println("!!! FLOOD DETECTED !!!");
+    Serial.println("Warning: HIGH WATER LEVEL");
+    Serial.println("Gate Status: CLOSED");
+
+  }
+
+  delay(500);
+}
